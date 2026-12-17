@@ -56,15 +56,15 @@ p{max-width:520px;font-family:system-ui,sans-serif;font-size:15px;line-height:1.
 <div class="screen" id="sAge">
   <h1 class="bang">BANG ON!</h1>
   <div class="sub">LAST CALL FOR EARTH</div>
-  <p>This game is from a liquor brand. You must be of legal drinking age where you live (19 or older in British Columbia) to play.</p>
+  <p>This game is from a liquor brand. You must be of legal drinking age where you live (19 or older in British Columbia and Yukon) to play.</p>
   <div class="row"><button class="btn" id="ageYes">I'M 19+</button><button class="btn pink" id="ageNo">I'M NOT</button></div>
   <p class="small" id="ageMsg"></p>
 </div>
 
 <div class="screen" id="sTitle">
-  <img class="poster" src="poster.jpg" alt="It's time to defend British Columbia. It's time to Bang On!">
+  <img class="poster" src="poster.jpg" alt="It's time to defend BC and Yukon. It's time to Bang On!">
   <h1 class="bang" style="margin-top:14px">BANG ON!</h1>
-  <div class="sub">FIGHT ALONGSIDE LINDA AS WE DEFEND BRITISH COLUMBIA FROM THE ALIEN INVASION</div>
+  <div class="sub">FIGHT ALONGSIDE LINDA AS WE DEFEND BC AND YUKON FROM THE ALIEN INVASION</div>
   <div class="how">
     <b>TAP</b> to fire your phaser.<br>
     <b>SWIPE</b> through falling fruit to slice it and load Bang On cartridges.<br>
@@ -73,9 +73,9 @@ p{max-width:520px;font-family:system-ui,sans-serif;font-size:15px;line-height:1.
     Fill the meter, then hit <b>BANG ON!</b> to clear the sky.
   </div>
   <div style="margin-top:12px;font-family:system-ui;font-size:14px;color:#e9def7">Start the fight in <select id="locSel" style="font-size:15px;padding:6px 8px;border-radius:8px;border:2px solid #6B3FA0;background:#1d0d33;color:#fff"></select></div>
-  <button class="btn" id="startBtn" style="margin-top:10px">DEFEND BC</button>
+  <button class="btn" id="startBtn" style="margin-top:10px">DEFEND BC AND YUKON</button>
   <p class="small" id="hiTitle"></p>
-  <div class="board" id="boardTitle" style="display:none"><h3>TOP DEFENDERS OF BC</h3><ol></ol></div>
+  <div class="board" id="boardTitle" style="display:none"><h3>TOP DEFENDERS OF BC AND YUKON</h3><ol></ol></div>
 </div>
 
 <div class="screen" id="sSafe">
@@ -93,7 +93,7 @@ p{max-width:520px;font-family:system-ui,sans-serif;font-size:15px;line-height:1.
   <p id="overText"></p>
   <div class="post" id="postBox" style="display:none"><input id="nameIn" maxlength="12" placeholder="YOUR NAME" autocomplete="off"><button class="btn teal" id="postBtn">POST SCORE</button></div>
   <p class="small" id="postMsg"></p>
-  <div class="board" id="boardOver" style="display:none"><h3>TOP DEFENDERS OF BC</h3><ol></ol></div>
+  <div class="board" id="boardOver" style="display:none"><h3>TOP DEFENDERS OF BC AND YUKON</h3><ol></ol></div>
   <button class="btn" id="againBtn">BACK INTO THE FIGHT</button>
   <p class="small">Bang On is 99 proof. Enjoy it responsibly, and never drink and drive.</p>
 </div>
@@ -126,7 +126,8 @@ const FL=[
  {key:'apple',  name:'GREEN APPLE', col:'#7BD32B', desc:'Pierces 3'},
  {key:'rasp',   name:'RIPE RASPBERRY',col:'#E8338B',desc:'Double damage'},
  {key:'trop',   name:'TROPICAL',    col:'#2F8CF0', desc:'Freezes'},
- {key:'peach',  name:'ATOMIC PEACH',col:'#FF8A2A', desc:'Explodes'}
+ {key:'peach',  name:'ATOMIC PEACH',col:'#FF8A2A', desc:'Explodes'},
+ {key:'espresso',name:'ESPRESSO',   col:'#A0673A', desc:'Double shot'}
 ];
 const LOC=[
  {name:'WHISTLER BLACKCOMB',ground:'snow', sky:['#1a0b3a','#5b2a86','#e0567a'],mtn:1},
@@ -135,6 +136,7 @@ const LOC=[
  {name:'KELOWNA WATERFRONT',ground:'lake', sky:['#120a2e','#3d2a8a','#f08a4b'],mtn:.8},
  {name:'NELSON',            ground:'nelson',sky:['#0c0a2a','#36307e','#e9846a'],mtn:.95},
  {name:'PRINCE GEORGE',     ground:'pg',   sky:['#0a1028','#2b3a7a','#e0905a'],mtn:.4},
+ {name:'WHITEHORSE, YUKON', ground:'whitehorse',sky:['#050a1e','#0f2a4a','#2a5a6a'],mtn:.75,aurora:1},
  {name:'MOUNT WASHINGTON',  ground:'washington',sky:['#0b1030','#2f3f8a','#f09a6a'],mtn:.55},
  {name:'REVELSTOKE',        ground:'revy', sky:['#120a30','#43308a','#e3708a'],mtn:1.35},
  {name:'TOFINO',            ground:'tofino', sky:['#0a1426','#264d7a','#e7a35a'],mtn:.6},
@@ -182,7 +184,7 @@ const UP=[
 function newGame(){
   logPlay();
   G={wave:1,off:startOff,score:0,shield:100,maxShield:100,dmgBonus:0,meterMul:1,cool:.22,cd:0,
-     ammo:[12,12,12,12,12],sel:2,meter:0,aim:-Math.PI/2,
+     ammo:FL.map(()=>12),sel:2,meter:0,aim:-Math.PI/2,
      aliens:[],bolts:[],fruit:[],halves:[],parts:[],texts:[],swill:[],ufos:[],
      spawnLeft:0,spawnT:0,fruitT:1,swillT:6,ufoT:5,trail:[],combo:0};
   startWave();
@@ -220,6 +222,13 @@ function buildBg(){
   // swirling nebula streaks
   b.globalAlpha=.18;for(let i=0;i<5;i++){b.strokeStyle=i%2?'#4CC3C7':'#E8338B';b.lineWidth=rnd(18,40);b.beginPath();
     const y=rnd(H*.08,hz*.6);b.moveTo(-20,y);b.bezierCurveTo(W*.3,y-60,W*.6,y+60,W+20,y-20);b.stroke()}b.globalAlpha=1;
+  // northern lights
+  if(L.aurora){b.save();b.globalCompositeOperation='lighter';
+    [['#3dff9a',.2,H*.10],['#2fd6c8',.15,H*.17],['#b06cff',.1,H*.06]].forEach(([c,al,y0])=>{
+      for(let k=0;k<70;k++){const x=k/70*W*1.1-W*.05,y=y0+Math.sin(k*.18+y0)*H*.05+Math.sin(k*.05)*H*.04,h=rnd(H*.12,H*.24);
+        const g=b.createLinearGradient(0,y,0,y+h);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.55,c);g.addColorStop(1,'rgba(0,0,0,0)');
+        b.globalAlpha=al*rnd(.6,1);b.fillStyle=g;b.fillRect(x,y,W/60,h)}});
+    b.restore()}
   // moon + ringed planet
   b.fillStyle='#f6e7c8';b.beginPath();b.arc(W*.82,H*.12,Math.min(W,H)*.05,0,7);b.fill();
   const px=W*.18,py=H*.17,pr=Math.min(W,H)*.035;b.fillStyle='#c98a4b';b.beginPath();b.arc(px,py,pr,0,7);b.fill();
@@ -288,6 +297,28 @@ function buildBg(){
     for(let k=0;k<8;k++){const x=bx0+k*(bx1-bx0)/8,dx=(bx1-bx0)/8,y=by+10-k*.75;b.beginPath();b.moveTo(x,y);b.lineTo(x+dx/2,y-16);b.lineTo(x+dx,y-.75);b.stroke()}
     b.beginPath();b.moveTo(bx0+(bx1-bx0)/16,by-6);b.lineTo(bx1-(bx1-bx0)/16,by-11);b.stroke();
     for(let k=0;k<26;k++)tree(b,rnd(0,W),rnd(ry+50,H*.86),rnd(16,32),['#173826','#1f4a32','#12301f'][k%3]);
+  }else if(gnd==='whitehorse'){
+    // Yukon River, city lights on the far bank, SS Klondike on the snowy near bank
+    lights(W*.08,W*.92,gy-6,gy+6,90);
+    const ry=gy+8,rh=H*.09;const rg=b.createLinearGradient(0,ry,0,ry+rh);rg.addColorStop(0,'#1e3f66');rg.addColorStop(1,'#10243f');b.fillStyle=rg;b.fillRect(0,ry,W,rh);
+    b.strokeStyle='rgba(90,255,170,.28)';b.lineWidth=2;for(let k=0;k<26;k++){const x=rnd(0,W),y=rnd(ry+4,ry+rh-4);b.beginPath();b.moveTo(x,y);b.lineTo(x+rnd(8,26),y);b.stroke()}
+    b.fillStyle='rgba(230,240,255,.55)';for(let k=0;k<7;k++){b.beginPath();b.ellipse(rnd(0,W),rnd(ry+6,ry+rh-6),rnd(10,26),rnd(2,4),0,0,7);b.fill()}
+    const by=ry+rh;b.fillStyle='#dfe8f7';b.beginPath();b.moveTo(0,by);b.quadraticCurveTo(W*.5,by-8,W,by+4);b.lineTo(W,H);b.lineTo(0,H);b.fill();
+    for(let k=0;k<12;k++){const x=k<6?rnd(0,W*.22):rnd(W*.82,W);tree(b,x,rnd(by+10,H*.86),rnd(18,34),'#173a2c')}
+    // SS Klondike
+    const sw=Math.min(W*.6,380),sx=W*.5-sw/2,sy=by+H*.035,u=sw/100;
+    b.strokeStyle='#000';b.lineWidth=2;
+    b.fillStyle='#5a3a24';b.fillRect(sx-4*u,sy+8*u,sw+8*u,3*u);
+    b.fillStyle='#f2efe6';b.beginPath();b.moveTo(sx,sy);b.lineTo(sx+sw*.97,sy);b.lineTo(sx+sw,sy+8*u);b.lineTo(sx+4*u,sy+8*u);b.closePath();b.fill();b.stroke();
+    b.fillRect(sx+6*u,sy-7*u,sw*.8,7*u);b.strokeRect(sx+6*u,sy-7*u,sw*.8,7*u);
+    b.fillRect(sx+18*u,sy-13*u,sw*.5,6*u);b.strokeRect(sx+18*u,sy-13*u,sw*.5,6*u);
+    b.fillRect(sx+30*u,sy-19*u,12*u,6*u);b.strokeRect(sx+30*u,sy-19*u,12*u,6*u);
+    b.fillStyle='#1b1b1f';b.fillRect(sx+48*u,sy-30*u,3.2*u,17*u);
+    b.fillStyle='#b23a2a';b.fillRect(sx+6*u,sy-1.5*u,sw*.8,1.5*u);
+    b.fillStyle='#ffe08a';for(let k=0;k<16;k++)b.fillRect(sx+9*u+k*4.8*u,sy-5*u,1.6*u,2*u);for(let k=0;k<9;k++)b.fillRect(sx+21*u+k*5.2*u,sy-11*u,1.6*u,2*u);
+    b.fillStyle='#b23a2a';b.fillRect(sx+sw*.86,sy-5*u,sw*.13,12*u);b.strokeRect(sx+sw*.86,sy-5*u,sw*.13,12*u);
+    b.strokeStyle='#5a1a12';b.lineWidth=1.5;for(let k=1;k<6;k++){const x=sx+sw*.86+k*sw*.13/6;b.beginPath();b.moveTo(x,sy-5*u);b.lineTo(x,sy+7*u);b.stroke()}
+    comic2(b,'S.S. KLONDIKE',sx+sw*.42,sy+5*u,Math.max(8,3.4*u));
   }else if(gnd==='tofino'){
     // open Pacific, rocky islets with wind-bent trees, surf rolling onto a long beach
     const og=b.createLinearGradient(0,gy,0,H);og.addColorStop(0,'#2e4f96');og.addColorStop(1,'#16284f');b.fillStyle=og;b.fillRect(0,gy,W,H);
@@ -327,6 +358,7 @@ function buildBg(){
   const dy=H-BAR()-60;const dg=b.createLinearGradient(0,dy,0,H);dg.addColorStop(0,'rgba(20,10,34,0)');dg.addColorStop(.35,'rgba(20,10,34,.85)');dg.addColorStop(1,'#140a22');
   b.fillStyle=dg;b.fillRect(0,dy-30,W,H);
 }
+function comic2(b,t,x,y,s){b.font=`${s}px Bangers, Impact, sans-serif`;b.textAlign='center';b.textBaseline='middle';b.fillStyle='#1b1b1f';b.fillText(t,x,y)}
 function tree(b,x,y,s,col,round){
   b.fillStyle='#3b2416';b.fillRect(x-2,y,4,s*.4);b.fillStyle=col;
   if(round){b.beginPath();b.arc(x,y-s*.2,s*.55,0,7);b.fill();b.fillStyle='#e8442b';for(let i=0;i<3;i++){b.beginPath();b.arc(x+rnd(-s*.3,s*.3),y-s*.2+rnd(-s*.3,s*.2),2,0,7);b.fill()}}
@@ -341,7 +373,7 @@ function spawnAlien(x,y,type){
     r:base.r,v:base.v*(1+n*.06),ph:rnd(0,6),wob:rnd(10,40),frz:0,hitT:0});
 }
 function spawnFruit(){
-  const i=Math.floor(rnd(0,5)),x=rnd(W*.15,W*.85);
+  const i=Math.floor(rnd(0,FL.length)),x=rnd(W*.15,W*.85);
   G.fruit.push({k:i,x,y:H-BAR(),vx:(W/2-x)*rnd(.3,.8)+rnd(-60,60),vy:-rnd(H*.85,H*1.1),rot:0,vr:rnd(-4,4),r:22});
 }
 
@@ -351,7 +383,7 @@ cv.addEventListener('pointerdown',e=>{
   if(state!=='play')return;audioOn();
   const x=e.clientX,y=e.clientY;
   // bottom bar: flavour select or BANG button
-  if(y>H-BAR()){const w=W/5,i=clamp(Math.floor(x/w),0,4);G.sel=i;beep(600,900,.05,'triangle',.05);return}
+  if(y>H-BAR()){const w=W/FL.length,i=clamp(Math.floor(x/w),0,FL.length-1);G.sel=i;beep(600,900,.05,'triangle',.05);return}
   if(G.meter>=100&&hitBangBtn(x,y)){bangOn();return}
   ptr={x0:x,y0:y,x,y,moved:false,id:e.pointerId};G.trail=[{x,y,t:0}];
 });
@@ -362,7 +394,7 @@ cv.addEventListener('pointermove',e=>{
 });
 const up=e=>{if(!ptr||state!=='play'){ptr=null;return}if(!ptr.moved)fire(ptr.x0,ptr.y0);ptr=null};
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',()=>ptr=null);
-addEventListener('keydown',e=>{if(state!=='play')return;const k=parseInt(e.key);if(k>=1&&k<=5)G.sel=k-1;if(e.key===' '&&G.meter>=100)bangOn()});
+addEventListener('keydown',e=>{if(state!=='play')return;const k=parseInt(e.key);if(k>=1&&k<=FL.length)G.sel=k-1;if(e.key===' '&&G.meter>=100)bangOn()});
 
 function bangBtn(){const s=Math.min(96,W*.22);return{x:W-s/2-10,y:H-BAR()-s/2-34,r:s/2}}
 function hitBangBtn(x,y){const b=bangBtn();return Math.hypot(x-b.x,y-b.y)<b.r}
@@ -378,7 +410,8 @@ function fire(tx,ty){
   else if(f===1){mk(a,{col:FL[1].col,pierce:3,vx:Math.cos(a)*1300,vy:Math.sin(a)*1300});}
   else if(f===2){mk(a,{col:FL[2].col,dmg:2+G.dmgBonus*2,r:7});}
   else if(f===3){mk(a,{col:FL[3].col,frz:2.2});}
-  else {mk(a,{col:FL[4].col,boom:78,r:7});}
+  else if(f===4){mk(a,{col:FL[4].col,boom:78,r:7});}
+  else {[-7,7].forEach((o,j)=>{const px=Math.cos(a+Math.PI/2)*o,py=Math.sin(a+Math.PI/2)*o;mk(a,{col:FL[5].col,x:g.x+Math.cos(a)*(40+j*18)+px,y:g.y+Math.sin(a)*(40+j*18)+py,vx:Math.cos(a)*1150,vy:Math.sin(a)*1150})});}
   sfx.shot();
   if(G.ammo[f]<=0){const n=G.ammo.findIndex(v=>v>0);if(n>=0)G.sel=n}
   if(!has&&G.ammo.every(v=>v<=0))txt(g.x,g.y-60,'OUT OF BANG ON! SLICE FRUIT!','#ffffff',16);
@@ -566,6 +599,9 @@ function drawFruit(k,x,y,rot,r,side){
   else if(k===3){cx.fillStyle='#2f8a1e';for(let i=-2;i<=2;i++){cx.beginPath();cx.moveTo(i*4,-r*.8);cx.lineTo(i*7,-r*1.6-Math.abs(i)*-3);cx.lineTo(i*4+4,-r*.8);cx.fill()}
     cx.fillStyle='#F0A52A';cx.beginPath();cx.ellipse(0,0,r*.75,r*1,0,0,7);cx.fill();cx.stroke();cx.strokeStyle='rgba(90,50,10,.6)';cx.lineWidth=1.5;
     for(let i=-2;i<=2;i++){cx.beginPath();cx.moveTo(-r*.7,i*8-6);cx.lineTo(r*.7,i*8+6);cx.moveTo(r*.7,i*8-6);cx.lineTo(-r*.7,i*8+6);cx.stroke()}}
+  else if(k===5){cx.fillStyle='#6b3f1f';cx.beginPath();cx.ellipse(0,0,r*.72,r*.95,.35,0,7);cx.fill();cx.stroke();
+    cx.strokeStyle='#2a1508';cx.lineWidth=3;cx.beginPath();cx.moveTo(-r*.25,-r*.8);cx.bezierCurveTo(r*.35,-r*.3,-r*.35,r*.3,r*.25,r*.8);cx.stroke();
+    cx.fillStyle='rgba(255,220,170,.35)';cx.beginPath();cx.ellipse(-r*.3,-r*.35,r*.12,r*.3,.35,0,7);cx.fill()}
   else{const g=cx.createRadialGradient(-r*.3,-r*.3,2,0,0,r);g.addColorStop(0,'#FFC37A');g.addColorStop(1,'#FF6A2A');cx.fillStyle=g;cx.beginPath();cx.arc(0,0,r,0,7);cx.fill();cx.stroke();
     cx.strokeStyle='rgba(150,40,0,.5)';cx.beginPath();cx.moveTo(0,-r);cx.quadraticCurveTo(r*.35,0,0,r);cx.stroke();cx.fillStyle='#2f8a1e';cx.beginPath();cx.ellipse(r*.35,-r*.95,r*.35,r*.15,-.4,0,7);cx.fill()}
   cx.restore();
@@ -601,7 +637,7 @@ function drawBottle(x,y,h,col,sel,count){
 function drawHud(){
   const bh=BAR(),y0=H-bh;
   cx.fillStyle='rgba(10,5,20,.92)';cx.fillRect(0,y0,W,bh);cx.fillStyle='#6B3FA0';cx.fillRect(0,y0,W,3);
-  const w=W/5;
+  const w=W/FL.length;
   FL.forEach((f,i)=>{const cxp=w*i+w/2;if(i===G.sel){cx.fillStyle='rgba(255,255,255,.08)';cx.fillRect(w*i+2,y0+4,w-4,bh-6)}
     drawBottle(cxp-w*.16,y0+bh*.48,bh*.66,f.col,i===G.sel,G.ammo[i]);
     comic(String(G.ammo[i]),cxp+w*.2,y0+bh*.36,Math.min(26,bh*.3),G.ammo[i]>0?'#fff':'#777');
