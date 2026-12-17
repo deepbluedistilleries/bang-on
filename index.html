@@ -64,7 +64,9 @@ p{max-width:520px;font-family:system-ui,sans-serif;font-size:15px;line-height:1.
 <div class="screen" id="sTitle">
   <img class="poster" src="poster.jpg" alt="It's time to defend BC and Yukon. It's time to Bang On!">
   <h1 class="bang" style="margin-top:14px">BANG ON!</h1>
+  <div class="sub" style="color:#E8338B;margin:4px 0 0">バン・オン！</div>
   <div class="sub">FIGHT ALONGSIDE LINDA AS WE DEFEND BC AND YUKON FROM THE ALIEN INVASION</div>
+  <p style="margin-top:0">The invasion began over the Pacific off Japan. Now the saucers are headed for our coast.</p>
   <div class="how">
     <b>TAP</b> to fire your phaser.<br>
     <b>SWIPE</b> through falling fruit to slice it and load Bang On cartridges.<br>
@@ -130,6 +132,8 @@ const FL=[
  {key:'espresso',name:'ESPRESSO',   col:'#A0673A', desc:'Double shot'}
 ];
 const LOC=[
+ {name:'PACIFIC OCEAN, OFF JAPAN',ground:'japan',sky:['#0b0a28','#43205e','#f0806a'],mtn:0,jp:'日本 · 太平洋'},
+ {name:'TOFINO',            ground:'tofino', sky:['#0a1426','#264d7a','#e7a35a'],mtn:.6},
  {name:'WHISTLER BLACKCOMB',ground:'snow', sky:['#1a0b3a','#5b2a86','#e0567a'],mtn:1},
  {name:'DOWNTOWN VANCOUVER',ground:'city', sky:['#0b0820','#2e1a5e','#b3407a'],mtn:1},
  {name:'VICTORIA INNER HARBOUR',ground:'victoria',sky:['#0d0b2a','#3a2a7a','#e08a6a'],mtn:.45},
@@ -139,7 +143,6 @@ const LOC=[
  {name:'WHITEHORSE, YUKON', ground:'whitehorse',sky:['#050a1e','#0f2a4a','#2a5a6a'],mtn:.75,aurora:1},
  {name:'MOUNT WASHINGTON',  ground:'washington',sky:['#0b1030','#2f3f8a','#f09a6a'],mtn:.55},
  {name:'REVELSTOKE',        ground:'revy', sky:['#120a30','#43308a','#e3708a'],mtn:1.35},
- {name:'TOFINO',            ground:'tofino', sky:['#0a1426','#264d7a','#e7a35a'],mtn:.6},
  {name:'CRESTON VALLEY',    ground:'creston',sky:['#140c30','#4a3088','#f0a860'],mtn:1},
  {name:'SUN PEAKS',         ground:'snow', sky:['#0e1838','#3b3b8f','#e98a5a'],mtn:1},
  {name:'OKANAGAN ORCHARDS', ground:'orchard',sky:['#170c33','#57308c','#f2b05a'],mtn:.7}
@@ -195,10 +198,10 @@ function startWave(){
   G.spawnLeft=7+n*2; G.spawnT=1.2; G.ufoT=4; G.swillT=rnd(5,8);
   G.aliens.length=0;G.bolts.length=0;G.swill.length=0;G.ufos.length=0;
   buildBg();
-  banner(G.loc.name,'WAVE '+n);
+  banner(G.loc.name,'WAVE '+n,G.loc.jp);
   G.say={t:LINES[(n-1)%LINES.length],life:5};
 }
-function banner(a,b){G.texts.push({x:W/2,y:H*.32,t:a,s:34,c:'#F2D46A',life:2.4,big:true});G.texts.push({x:W/2,y:H*.32+40,t:b,s:24,c:'#4CC3C7',life:2.4,big:true})}
+function banner(a,b,c){G.texts.push({x:W/2,y:H*.32,t:a,s:34,c:'#F2D46A',life:2.4,big:true});G.texts.push({x:W/2,y:H*.32+40,t:b,s:24,c:'#4CC3C7',life:2.4,big:true});if(c)G.texts.push({x:W/2,y:H*.32+76,t:c,s:22,c:'#E8338B',life:2.4,big:true})}
 
 /* ---------- layout ---------- */
 function resize(){
@@ -319,6 +322,24 @@ function buildBg(){
     b.fillStyle='#b23a2a';b.fillRect(sx+sw*.86,sy-5*u,sw*.13,12*u);b.strokeRect(sx+sw*.86,sy-5*u,sw*.13,12*u);
     b.strokeStyle='#5a1a12';b.lineWidth=1.5;for(let k=1;k<6;k++){const x=sx+sw*.86+k*sw*.13/6;b.beginPath();b.moveTo(x,sy-5*u);b.lineTo(x,sy+7*u);b.stroke()}
     comic2(b,'S.S. KLONDIKE',sx+sw*.42,sy+5*u,Math.max(8,3.4*u));
+  }else if(gnd==='japan'){
+    // open Pacific at dusk: low sun, Mount Fuji on the horizon, a torii gate on a rocky islet, fishing boats
+    const sg=b.createRadialGradient(W*.3,gy-6,4,W*.3,gy-6,H*.14);sg.addColorStop(0,'rgba(255,190,120,.95)');sg.addColorStop(.35,'rgba(240,90,80,.55)');sg.addColorStop(1,'rgba(240,90,80,0)');
+    b.fillStyle=sg;b.fillRect(0,gy-H*.16,W,H*.2);b.fillStyle='#ff6a4a';b.beginPath();b.arc(W*.3,gy-4,H*.035,Math.PI,0);b.fill();
+    const fx=W*.7,fw=Math.min(W*.42,300),fh=fw*.32;b.fillStyle='#2e2a5e';b.beginPath();b.moveTo(fx-fw/2,gy);b.quadraticCurveTo(fx-fw*.18,gy-fh*.55,fx-fw*.08,gy-fh);b.lineTo(fx+fw*.08,gy-fh);b.quadraticCurveTo(fx+fw*.18,gy-fh*.55,fx+fw/2,gy);b.fill();
+    b.fillStyle='#eef2ff';b.beginPath();b.moveTo(fx-fw*.08,gy-fh);b.lineTo(fx+fw*.08,gy-fh);b.lineTo(fx+fw*.15,gy-fh*.62);b.lineTo(fx+fw*.07,gy-fh*.7);b.lineTo(fx+fw*.02,gy-fh*.58);b.lineTo(fx-fw*.05,gy-fh*.7);b.lineTo(fx-fw*.15,gy-fh*.6);b.closePath();b.fill();
+    lights(fx-fw*.55,fx+fw*.55,gy-3,gy+3,40);
+    const og=b.createLinearGradient(0,gy,0,H);og.addColorStop(0,'#3a3478');og.addColorStop(1,'#141a40');b.fillStyle=og;b.fillRect(0,gy,W,H);
+    b.strokeStyle='rgba(255,150,110,.45)';b.lineWidth=2;for(let k=0;k<30;k++){const x=W*.3+rnd(-W*.12,W*.12),y=rnd(gy+4,gy+H*.12);b.beginPath();b.moveTo(x,y);b.lineTo(x+rnd(6,22),y);b.stroke()}
+    b.strokeStyle='rgba(200,220,255,.2)';for(let k=0;k<40;k++){const x=rnd(0,W),y=rnd(gy+10,H*.85);b.beginPath();b.moveTo(x,y);b.lineTo(x+rnd(10,30),y);b.stroke()}
+    for(let k=0;k<4;k++){const x=rnd(W*.45,W*.95),y=rnd(gy+14,gy+H*.1),q=rnd(.7,1.1);b.fillStyle='#e9e4d6';b.fillRect(x-10*q,y-6*q,10*q,6*q);b.fillStyle='#1d2244';b.beginPath();b.moveTo(x-18*q,y);b.lineTo(x+16*q,y);b.lineTo(x+10*q,y+5*q);b.lineTo(x-14*q,y+5*q);b.fill();b.fillStyle='#ffe08a';b.fillRect(x+6*q,y-10*q,2,2)}
+    // torii on a rocky islet
+    const tx=W*.2,ty=gy+H*.17,ts=Math.min(W,H)*.11;b.fillStyle='#1e2036';b.beginPath();b.ellipse(tx,ty+4,ts*1.1,ts*.18,0,Math.PI,0);b.fill();
+    b.fillStyle='#d8342a';b.strokeStyle='#000';b.lineWidth=2;
+    b.fillRect(tx-ts*.5,ty-ts,ts*.1,ts);b.fillRect(tx+ts*.4,ty-ts,ts*.1,ts);b.fillRect(tx-ts*.6,ty-ts*.78,ts*1.2,ts*.08);
+    b.fillStyle='#1b1b1f';b.beginPath();b.moveTo(tx-ts*.8,ty-ts*1.08);b.quadraticCurveTo(tx,ty-ts*.98,tx+ts*.8,ty-ts*1.08);b.lineTo(tx+ts*.72,ty-ts*.96);b.quadraticCurveTo(tx,ty-ts*.88,tx-ts*.72,ty-ts*.96);b.closePath();b.fill();
+    b.fillStyle='#d8342a';b.fillRect(tx-ts*.66,ty-ts*.97,ts*1.32,ts*.07);
+    b.strokeStyle='rgba(216,52,42,.35)';b.lineWidth=3;for(let k=0;k<5;k++){const y=ty+8+k*6;b.beginPath();b.moveTo(tx-ts*.5,y);b.lineTo(tx-ts*.4,y);b.moveTo(tx+ts*.4,y);b.lineTo(tx+ts*.5,y);b.stroke()}
   }else if(gnd==='tofino'){
     // open Pacific, rocky islets with wind-bent trees, surf rolling onto a long beach
     const og=b.createLinearGradient(0,gy,0,H);og.addColorStop(0,'#2e4f96');og.addColorStop(1,'#16284f');b.fillStyle=og;b.fillRect(0,gy,W,H);
@@ -434,7 +455,7 @@ function bangOn(){
   G.aliens.forEach(a=>{a.hp-=a.type==='super'?4:99;if(a.hp<=0)kill(a,true);else a.hitT=.3});
   G.ufos.forEach(u=>{u.hp-=4;if(u.hp<=0)killUfo(u)});
   G.swill.forEach(s=>s.dead=true);
-  banner('BANG ON!','');
+  banner('BANG ON!','バン・オン！');
 }
 
 /* ---------- effects ---------- */
